@@ -2928,12 +2928,10 @@ def _build_contract_change_plan(project, new_totals):
         old_original = Decimal(item.original_amount or 0)
         old_additional = Decimal(item.additional_amount or 0)
         old_total = item.total_amount
-        nodes = {n.node_type: n for n in item.nodes}
-        missing = [nt for nt in NODE_TYPES if nt not in nodes]
-        if missing:
-            errors.append('科目「%s」付款节点不完整（缺 %s）'
-                          % (item.item_name,
-                             '、'.join(NODE_LABELS[nt] for nt in missing)))
+        # CR-07 起新建项目允许只勾选部分付款节点，合同变更不再要求四类齐全；
+        # 只要该科目至少有一个节点即可按现有节点分摊。
+        if not item.nodes:
+            errors.append('科目「%s」没有付款节点，无法做合同变更' % item.item_name)
             continue
 
         frozen = [n for n in item.nodes if n.has_business]
