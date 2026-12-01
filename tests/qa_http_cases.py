@@ -3591,7 +3591,6 @@ def _cr07_nodeset_cases(s_admin):
     A-24 四节点老项目行为不变；A-22 全冻结且新总额≠冻结合计仍阻断；
     A-23 科目无节点提示「没有付款节点」不 500。
     """
-    XF = 'CR07-NODESET'  # 开发 commit 到齐后统一摘除
 
     def sql_exec(sql, args=()):
         conn = sqlite3.connect(DB)
@@ -3778,8 +3777,7 @@ def _cr07_nodeset_cases(s_admin):
               and '没有付款节点' in (r1.text or '')
               and item_total(p6) == d2('1000'),
               'r1=%s r2=%s 提示=%s' % (r1.status_code, getattr(r2, 'status_code', None),
-                                       '没有付款节点' in (r1.text or '')),
-              xfail='CR07-NODESET')
+                                       '没有付款节点' in (r1.text or '')))
         check('CR07§13', 'A-23 无节点阻断不写库、不写变更审计',
               change_audits(p6) == audits_before and q1(
                   DB, 'SELECT COUNT(*) FROM payment_nodes WHERE project_id=?', (p6,)) == 0,
