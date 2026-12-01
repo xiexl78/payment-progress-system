@@ -543,7 +543,8 @@ def validate_contract_change_items(project, form):
             errors.append('%s %s 小于冻结节点应付合计 %s，无法在冻结已发生业务节点'
                           '的前提下变更' % (label, _money(value), _money(frozen_due)))
         unfrozen = [n for n in item.nodes if not n.has_business]
-        if not unfrozen and value != frozen_due:
+        # 无节点科目交给 routes 报「没有付款节点」，不要误报成“已全部冻结”。
+        if item.nodes and not unfrozen and value != frozen_due:
             errors.append('%s 的科目节点均已发生业务并冻结，变更后总额必须等于冻结节点'
                           '应付合计 %s' % (label, _money(frozen_due)))
         for node in item.nodes:
