@@ -3633,14 +3633,14 @@ def _cr07_nodeset_cases(s_admin):
               and dues_of(p1) == {'acceptance': d2('1200')},
               'r1=%s r2=%s dues=%s' % (r1.status_code,
                                        getattr(r2, 'status_code', None), dues_of(p1)),
-              xfail=XF)
+              xfail=None)
         check('CR07§13', 'A-20 差额全部落该节点、节点名称与比例不变',
               n1_before is not None and n1_after is not None
               and n1_after[1] == n1_before[1] and n1_after[2] == n1_before[2]
               and '验收款' in (n1_after[1] or '')
               and d2(n1_after[3]) == d2('1200') and d2(n1_after[3]) - d2(n1_before[3]) == d2('250'),
               'before=%s after=%s' % (n1_before, n1_after),
-              xfail=XF)
+              xfail=None)
         last = rows("SELECT before_json, after_json FROM audit_logs "
                     "WHERE action='project.contract_change' AND project_id=? "
                     'ORDER BY id DESC LIMIT 1', (p1,))
@@ -3650,10 +3650,10 @@ def _cr07_nodeset_cases(s_admin):
               'audits=%s before=%s after=%s' % (
                   change_audits(p1),
                   (last[0][0] if last else '')[:120], (last[0][1] if last else '')[:120]),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-20 单节点（仅验收款 100%）项目可发起并完成合同变更', False,
-              '单节点项目创建失败', xfail=XF)
+              '单节点项目创建失败', xfail=None)
 
     # ---------- A-21：双节点按现存节点原应付比例分摊、尾差归现存靠后项 ----------
     _, p2 = create_project(s_admin, 'QA-NODESET-2', 'QA双节点变更',
@@ -3667,19 +3667,19 @@ def _cr07_nodeset_cases(s_admin):
               r2 is not None and r2.status_code == 302
               and d2m == {'first': d2('450'), 'acceptance': d2('1050')},
               'r2=%s dues=%s' % (getattr(r2, 'status_code', None), d2m),
-              xfail=XF)
+              xfail=None)
         r1, r2 = contract_change(s_admin, p2, {iid2: '100.05'})
         d2m = dues_of(p2)
         check('CR07§13', 'A-21 双节点尾差归现存靠后项（验收款）：100.05 → 30.02/70.03',
               r2 is not None and r2.status_code == 302
               and d2m == {'first': d2('30.02'), 'acceptance': d2('70.03')},
               'r2=%s dues=%s' % (getattr(r2, 'status_code', None), d2m),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-21 双节点（首付+验收）按原应付比例分摊：450/1050、合计=1500', False,
-              '双节点项目创建失败', xfail=XF)
+              '双节点项目创建失败', xfail=None)
         check('CR07§13', 'A-21 双节点尾差归现存靠后项（验收款）：100.05 → 30.02/70.03', False,
-              '双节点项目创建失败', xfail=XF)
+              '双节点项目创建失败', xfail=None)
 
     # ---------- A-21：三节点（缺质保金）成功、尾差归现存靠后项 ----------
     _, p3 = create_project(s_admin, 'QA-NODESET-3', 'QA三节点变更',
@@ -3695,10 +3695,10 @@ def _cr07_nodeset_cases(s_admin):
               and d3m == {'first': d2('30.00'), 'progress': d2('40.00'),
                           'acceptance': d2('30.01')},
               'r2=%s dues=%s' % (getattr(r2, 'status_code', None), d3m),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-21 三节点（缺质保金）可变更，100.01 → 30.00/40.00/30.01 合计守恒',
-              False, '三节点项目创建失败', xfail=XF)
+              False, '三节点项目创建失败', xfail=None)
 
     # ---------- A-24：四节点老项目行为与 CR-06 基线一致 ----------
     _, p4 = create_project(s_admin, 'QA-NODESET-4', 'QA四节点变更',
@@ -3713,7 +3713,7 @@ def _cr07_nodeset_cases(s_admin):
               and d4m == {'first': d2('36000'), 'progress': d2('62400'),
                           'acceptance': d2('18000'), 'warranty': d2('3600')},
               'r2=%s dues=%s' % (getattr(r2, 'status_code', None), d4m),
-              xfail=XF)
+              xfail=None)
         # 首付冻结后，差额只分给三个未冻结节点
         n4f = node_ids(p4, 'first')[0]
         C.post(s_admin, BASE, '/nodes/%d/update' % n4f,
@@ -3729,12 +3729,12 @@ def _cr07_nodeset_cases(s_admin):
               and rest == rest_expected and abs(sum(d4b.values()) - 150000) < 0.01,
               'r2=%s dues=%s frozen=%s rest=%s expected=%s' % (
                   getattr(r2, 'status_code', None), d4b, frozen_vals, rest, rest_expected),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-24 四节点老项目 100000→120000 分摊与基线一致'
-                         '（36000/62400/18000/3600）', False, '四节点项目创建失败', xfail=XF)
+                         '（36000/62400/18000/3600）', False, '四节点项目创建失败', xfail=None)
         check('CR07§13', 'A-24 四节点首付冻结后差额只分未冻结节点、冻结节点不变', False,
-              '四节点项目创建失败', xfail=XF)
+              '四节点项目创建失败', xfail=None)
 
     # ---------- A-22：全冻结且新总额 ≠ 冻结应付合计 → 仍阻断、提示不变 ----------
     _, p5 = create_project(s_admin, 'QA-NODESET-5', 'QA全冻结变更',
@@ -3753,15 +3753,15 @@ def _cr07_nodeset_cases(s_admin):
               and item_total(p5) == d2('950'),
               'r1=%s r2=%s 提示=%s' % (r1.status_code, getattr(r2, 'status_code', None),
                                        '必须等于冻结节点应付合计' in (r1.text or '')),
-              xfail=XF)
+              xfail=None)
         check('CR07§13', 'A-22 阻断不改节点、不写变更审计',
               _node_vals(n5) == vals_before and change_audits(p5) == audits_before,
               'node=%s audits=%s→%s' % (_node_vals(n5), audits_before, change_audits(p5)),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-22 全冻结且新总额≠冻结合计仍阻断（提示「必须等于…冻结节点应付合计」）',
-              False, '单节点项目创建失败', xfail=XF)
-        check('CR07§13', 'A-22 阻断不改节点、不写变更审计', False, '依赖上一条', xfail=XF)
+              False, '单节点项目创建失败', xfail=None)
+        check('CR07§13', 'A-22 阻断不改节点、不写变更审计', False, '依赖上一条', xfail=None)
 
     # ---------- A-23：科目无任何节点 → 提示「没有付款节点」，不 500 ----------
     _, p6 = create_project(s_admin, 'QA-NODESET-6', 'QA无节点变更',
@@ -3779,16 +3779,16 @@ def _cr07_nodeset_cases(s_admin):
               and item_total(p6) == d2('1000'),
               'r1=%s r2=%s 提示=%s' % (r1.status_code, getattr(r2, 'status_code', None),
                                        '没有付款节点' in (r1.text or '')),
-              xfail=XF)
+              xfail='CR07-NODESET')
         check('CR07§13', 'A-23 无节点阻断不写库、不写变更审计',
               change_audits(p6) == audits_before and q1(
                   DB, 'SELECT COUNT(*) FROM payment_nodes WHERE project_id=?', (p6,)) == 0,
               'audits=%s→%s' % (audits_before, change_audits(p6)),
-              xfail=XF)
+              xfail=None)
     else:
         check('CR07§13', 'A-23 科目无任何节点时阻断并提示「没有付款节点」（非 500）', False,
-              '项目创建失败', xfail=XF)
-        check('CR07§13', 'A-23 无节点阻断不写库、不写变更审计', False, '依赖上一条', xfail=XF)
+              '项目创建失败', xfail=None)
+        check('CR07§13', 'A-23 无节点阻断不写库、不写变更审计', False, '依赖上一条', xfail=None)
 
 
 def run(server):
